@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,85 +7,120 @@ import { supabase } from "@/integrations/supabase/client";
 import { useApp } from "@/context/AppContext";
 import { toast } from "sonner";
 
-const ADMIN_PASS = "yash@123";
-const ADMIN_KEY = "263645";
-const SESSION_FLAG = "dev-assistant.admin.unlocked";
+type Tab = "overview" | "users" | "modules" | "practice" | "assignments" | "monitoring" | "ai";
 
-type Tab = "overview" | "modules" | "practice" | "assignments" | "monitoring" | "ai";
+type AuthUser = {
+  id: string; email: string | null; phone: string | null;
+  created_at: string; last_sign_in_at: string | null;
+  email_confirmed_at: string | null; provider?: string; banned_until?: string | null;
+};
 
 export default function Admin() {
-  const { authUser, profile } = useApp();
-  const [unlocked, setUnlocked] = useState(false);
+  const { authUser } = useApp();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [pass, setPass] = useState("");
   const [key, setKey] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
   const [tab, setTab] = useState<Tab>("overview");
+  const [search, setSearch] = useState("");
 
+  const [users, setUsers] = useState<AuthUser[]>([]);
+  const [profiles, setProfiles] = useState<any[]>([]);
   const [progress, setProgress] = useState<any[]>([]);
   const [practice, setPractice] = useState<any[]>([]);
   const [assignments, setAssignments] = useState<any[]>([]);
   const [monitor, setMonitor] = useState<any[]>([]);
   const [convos, setConvos] = useState<any[]>([]);
-  const [streak, setStreak] = useState<any | null>(null);
+  const [streaks, setStreaks] = useState<any[]>([]);
 
+  // Check role on mount + when authUser changes
   useEffect(() => {
-    if (sessionStorage.getItem(SESSION_FLAG) === "1") setUnlocked(true);
-  }, []);
-
-  useEffect(() => {
-    if (!unlocked || !authUser) return;
+    if (!authUser) { setChecking(false); setIsAdmin(false); return; }
+    setChecking(true);
     (async () => {
-      const [mp, pa, asg, me, cv, st] = await Promise.all([
-        supabase.from("module_progress").select("*").order("updated_at", { ascending: false }),
-        supabase.from("practice_attempts").select("*").order("created_at", { ascending: false }),
-        supabase.from("assignment_submissions").select("*").order("created_at", { ascending: false }),
-        supabase.from("monitor_events").select("*").order("created_at", { ascending: false }).limit(100),
-        supabase.from("conversations").select("*").order("last_message_at", { ascending: false }),
-        supabase.from("user_streaks").select("*").eq("user_id", authUser.id).maybeSingle(),
+      const { data } = await supabase.from("user_roles").select("role")
+        .eq("user_id", authUser.id).eq("role", "admin").maybeSingle();
+      setIsAdmin(!!data);
+      setChecking(false);
+    })();
+  }, [authUser]);
+
+  // Load all data once admin
+  useEffect(() => {
+    if (!isAdmin) return;
+    (async () => {
+      const [{ data: us }, mp, pa, asg, me, cv, st, pf] = await Promise.all([
+        supabase.functions.invoke("admin-users"),
+        supabase.from("module_progress").select("*").order("updated_at", { ascending: false }).limit(1000),
+        supabase.from("practice_attempts").select("*").order("created_at", { ascending: false }).limit(1000),
+        supabase.from("assignment_submissions").select("*").order("created_at", { ascending: false }).limit(1000),
+        supabase.from("monitor_events").select("*").order("created_at", { ascending: false }).limit(500),
+        supabase.from("conversations").select("*").order("last_message_at", { ascending: false }).limit(500),
+        supabase.from("user_streaks").select("*"),
+        supabase.from("profiles").select("*"),
       ]);
+      setUsers((us as any)?.users ?? []);
       setProgress(mp.data ?? []);
       setPractice(pa.data ?? []);
       setAssignments(asg.data ?? []);
       setMonitor(me.data ?? []);
       setConvos(cv.data ?? []);
-      setStreak(st.data ?? null);
+      setStreaks(st.data ?? []);
+      setProfiles(pf.data ?? []);
     })();
-  }, [unlocked, authUser]);
+  }, [isAdmin]);
 
-  const tryUnlock = (e: React.FormEvent) => {
+  const emailByUid = useMemo(() => {
+    const m = new Map<string, string>();
+    users.forEach((u) => u.email && m.set(u.id, u.email));
+    profiles.forEach((p: any) => { if (p.email && !m.has(p.user_id)) m.set(p.user_id, p.email); });
+    return m;
+  }, [users, profiles]);
+
+  const tryUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pass === ADMIN_PASS && key === ADMIN_KEY) {
-      sessionStorage.setItem(SESSION_FLAG, "1");
-      setUnlocked(true);
-      toast.success("Admin panel unlocked");
-    } else {
-      toast.error("Invalid pass or key");
-    }
+    setUnlocking(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("grant-admin", { body: { pass, key } });
+      if (error || (data as any)?.error) {
+        toast.error((data as any)?.error || error?.message || "Invalid credentials");
+        return;
+      }
+      toast.success("Admin role granted");
+      setIsAdmin(true);
+    } finally { setUnlocking(false); }
   };
 
-  const lock = () => {
-    sessionStorage.removeItem(SESSION_FLAG);
-    setUnlocked(false);
-    setPass(""); setKey("");
+  const adminPasswordReset = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth`,
+    });
+    if (error) toast.error(error.message); else toast.success(`Reset link sent to ${email}`);
   };
 
-  if (!unlocked) {
+  if (checking) {
+    return <Shell><div className="pt-24 text-center text-sm text-muted-foreground animate-pulse">Checking access…</div></Shell>;
+  }
+
+  if (!isAdmin) {
     return (
       <Shell>
         <div className="max-w-md mx-auto pt-16">
           <div className="glass rounded-3xl p-8 animate-pop">
             <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">Restricted</div>
             <h1 className="font-display text-3xl text-glow-white">Admin Panel</h1>
-            <p className="text-sm text-muted-foreground mt-2">Enter the team pass and key to continue.</p>
+            <p className="text-sm text-muted-foreground mt-2">Enter the team pass and key. Credentials are verified server-side.</p>
             <form className="mt-6 space-y-4" onSubmit={tryUnlock}>
-              <div className="space-y-1.5">
-                <Label className="text-xs uppercase tracking-wider text-muted-foreground">Pass</Label>
-                <Input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="••••••••" />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs uppercase tracking-wider text-muted-foreground">Key</Label>
-                <Input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="••••••" />
-              </div>
-              <Button type="submit" className="w-full rounded-full">Unlock</Button>
+              <Field label="Pass">
+                <Input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="••••••••" autoComplete="off" />
+              </Field>
+              <Field label="Key">
+                <Input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="••••••" autoComplete="off" />
+              </Field>
+              <Button type="submit" className="w-full rounded-full" disabled={unlocking}>
+                {unlocking ? "Verifying…" : "Unlock"}
+              </Button>
             </form>
           </div>
         </div>
@@ -93,13 +128,21 @@ export default function Admin() {
     );
   }
 
+  const fmt = (s?: string | null) => (s ? new Date(s).toLocaleString() : "—");
+  const filter = (rows: any[], fields: string[]) => {
+    if (!search.trim()) return rows;
+    const q = search.toLowerCase();
+    return rows.filter((r) => fields.some((f) => String(r[f] ?? "").toLowerCase().includes(q)));
+  };
+
   const tabs: { id: Tab; label: string; count: number }[] = [
     { id: "overview", label: "Overview", count: 0 },
+    { id: "users", label: "Users", count: users.length },
     { id: "modules", label: "Modules", count: progress.length },
     { id: "practice", label: "Practice", count: practice.length },
     { id: "assignments", label: "Assignments", count: assignments.length },
     { id: "monitoring", label: "Monitoring", count: monitor.length },
-    { id: "ai", label: "AI Conversations", count: convos.length },
+    { id: "ai", label: "AI Convos", count: convos.length },
   ];
 
   return (
@@ -107,14 +150,14 @@ export default function Admin() {
       <div className="pt-6 pb-10">
         <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
           <div>
-            <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">Admin · demo</div>
+            <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">Admin · live</div>
             <h1 className="font-display text-4xl text-glow-white">Operations panel</h1>
-            <p className="text-sm text-muted-foreground mt-2 max-w-xl">
-              Demo view scoped to your account (database RLS protects every other user). A multi-tenant view
-              would route through a service-role edge function with a verified admin role.
+            <p className="text-sm text-muted-foreground mt-2 max-w-2xl">
+              Full read access across every user. Password reset triggers an email; plaintext passwords are
+              never accessible (one-way hashed, by design).
             </p>
           </div>
-          <Button variant="ghost" onClick={lock} className="rounded-full">Lock panel</Button>
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search…" className="max-w-xs" />
         </div>
 
         <div className="flex flex-wrap gap-2 mb-6">
@@ -129,47 +172,67 @@ export default function Admin() {
         </div>
 
         {tab === "overview" && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Stat label="Display name" value={profile?.display_name ?? "—"} />
-            <Stat label="Email" value={profile?.email ?? "—"} />
-            <Stat label="Track" value={profile?.selected_track ?? "—"} />
-            <Stat label="Modules touched" value={progress.length} />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Stat label="Total users" value={users.length} />
+            <Stat label="Confirmed" value={users.filter((u) => u.email_confirmed_at).length} />
+            <Stat label="Module rows" value={progress.length} />
             <Stat label="Practice attempts" value={practice.length} />
             <Stat label="Assignments" value={assignments.length} />
-            <Stat label="Current streak" value={streak?.current_streak ?? 0} />
-            <Stat label="Longest streak" value={streak?.longest_streak ?? 0} />
             <Stat label="Monitor events" value={monitor.length} />
+            <Stat label="Conversations" value={convos.length} />
+            <Stat label="Active streaks" value={streaks.filter((s) => (s.current_streak ?? 0) > 0).length} />
           </div>
         )}
 
+        {tab === "users" && (
+          <Table headers={["Email", "Provider", "Created", "Last sign-in", "Confirmed", "Actions"]}
+            rows={filter(users, ["email", "id"]).map((u) => [
+              u.email ?? u.id, u.provider ?? "email", fmt(u.created_at), fmt(u.last_sign_in_at),
+              u.email_confirmed_at ? "Yes" : "No",
+              u.email ? (
+                <Button key="r" size="sm" variant="ghost" className="h-7 text-xs"
+                  onClick={() => adminPasswordReset(u.email!)}>Send reset</Button>
+              ) : "—",
+            ])} />
+        )}
+
         {tab === "modules" && (
-          <Table headers={["Module", "Status", "Percent", "Updated"]} rows={progress.map((r) => [
-            r.module_id, r.status, `${r.percent}%`, new Date(r.updated_at).toLocaleString(),
+          <Table headers={["User", "Module", "Status", "%", "Updated"]} rows={filter(progress, ["module_id", "user_id"]).map((r) => [
+            emailByUid.get(r.user_id) ?? r.user_id.slice(0, 8), r.module_id, r.status, `${r.percent}%`, fmt(r.updated_at),
           ])} />
         )}
         {tab === "practice" && (
-          <Table headers={["Module", "Score", "Violations", "Terminated", "When"]} rows={practice.map((r) => [
-            r.module_id, `${r.score}/${r.total}`, r.violations, r.terminated ? "Yes" : "No",
-            new Date(r.created_at).toLocaleString(),
+          <Table headers={["User", "Module", "Score", "Viol.", "Term.", "When"]} rows={filter(practice, ["module_id", "user_id"]).map((r) => [
+            emailByUid.get(r.user_id) ?? r.user_id.slice(0, 8), r.module_id, `${r.score}/${r.total}`,
+            r.violations, r.terminated ? "Yes" : "No", fmt(r.created_at),
           ])} />
         )}
         {tab === "assignments" && (
-          <Table headers={["Module", "Problem", "Language", "Status", "When"]} rows={assignments.map((r) => [
-            r.module_id, r.problem_id, r.language, r.status, new Date(r.created_at).toLocaleString(),
+          <Table headers={["User", "Module", "Problem", "Lang", "Status", "When"]} rows={filter(assignments, ["module_id", "problem_id", "user_id"]).map((r) => [
+            emailByUid.get(r.user_id) ?? r.user_id.slice(0, 8), r.module_id, r.problem_id, r.language, r.status, fmt(r.created_at),
           ])} />
         )}
         {tab === "monitoring" && (
-          <Table headers={["Kind", "Session", "Module", "Detail", "When"]} rows={monitor.map((r) => [
-            r.kind, r.session_kind, r.module_id ?? "—", r.detail ?? "—", new Date(r.created_at).toLocaleString(),
+          <Table headers={["User", "Kind", "Session", "Module", "Detail", "When"]} rows={filter(monitor, ["kind", "session_kind", "module_id", "user_id"]).map((r) => [
+            emailByUid.get(r.user_id) ?? r.user_id.slice(0, 8), r.kind, r.session_kind, r.module_id ?? "—", r.detail ?? "—", fmt(r.created_at),
           ])} />
         )}
         {tab === "ai" && (
-          <Table headers={["Title", "Pinned", "Last message"]} rows={convos.map((r) => [
-            r.title, r.pinned ? "★" : "—", new Date(r.last_message_at).toLocaleString(),
+          <Table headers={["User", "Title", "Pinned", "Last message"]} rows={filter(convos, ["title", "user_id"]).map((r) => [
+            emailByUid.get(r.user_id) ?? r.user_id.slice(0, 8), r.title, r.pinned ? "★" : "—", fmt(r.last_message_at),
           ])} />
         )}
       </div>
     </Shell>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-xs uppercase tracking-wider text-muted-foreground">{label}</Label>
+      {children}
+    </div>
   );
 }
 

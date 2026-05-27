@@ -68,19 +68,25 @@ export default function Auth() {
             ...(avatarUrl ? { avatar_url: avatarUrl } : {}),
           }).eq("user_id", data.user.id);
         }
+        // If email confirmation is required, no session is returned.
+        if (!data.session) {
+          toast.success("Account created — please check your email to confirm, then sign in.");
+          setMode("login");
+          return;
+        }
         toast.success("Account created — welcome!");
-        nav("/intro");
+        // Let onAuthStateChange propagate before navigating
+        setTimeout(() => nav("/intro"), 50);
       } else {
         if (!form.email || !form.password) { toast.error("Email and password required"); return; }
         const { data, error } = await supabase.auth.signInWithPassword({ email: form.email, password: form.password });
         if (error) { toast.error(error.message); return; }
-        // Optionally upload/replace avatar on login if one was picked
         if (avatar && data.user) {
           const url = await uploadAvatar(data.user.id, avatar);
           if (url) await supabase.from("profiles").update({ avatar_url: url }).eq("user_id", data.user.id);
         }
         toast.success("Welcome back");
-        nav("/intro");
+        setTimeout(() => nav("/intro"), 50);
       }
     } finally { setLoading(false); }
   };
