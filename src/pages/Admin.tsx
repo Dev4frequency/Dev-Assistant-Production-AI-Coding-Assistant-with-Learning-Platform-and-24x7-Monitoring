@@ -38,9 +38,12 @@ export default function Admin() {
   useEffect(() => {
     if (!authUser) { setChecking(false); setIsAdmin(false); return; }
     setChecking(true);
-    supabase.from("user_roles").select("role").eq("user_id", authUser.id).eq("role", "admin").maybeSingle()
-      .then(({ data }) => { setIsAdmin(!!data); })
-      .finally(() => setChecking(false));
+    (async () => {
+      const { data } = await supabase.from("user_roles").select("role")
+        .eq("user_id", authUser.id).eq("role", "admin").maybeSingle();
+      setIsAdmin(!!data);
+      setChecking(false);
+    })();
   }, [authUser]);
 
   // Load all data once admin
