@@ -12,47 +12,50 @@ export default function Landing() {
       <section className="min-h-[80vh] grid place-items-center">
         <div className="max-w-3xl text-center animate-rise">
           <div className="inline-flex items-center gap-2 glass-soft rounded-full px-4 py-1.5 text-xs text-muted-foreground mb-8">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald animate-pulse" /> A guided learning ecosystem · v1.0
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald animate-pulse" /> Made for learners who want to actually finish something · v1.0
           </div>
           <h1 className="font-display text-6xl md:text-7xl leading-[1.05] text-glow-white">
-            Learn to code with calm, structured discipline.
+            Your quiet corner of the internet to actually learn how to code.
           </h1>
           <p className="mt-6 text-base md:text-lg text-muted-foreground max-w-xl mx-auto">
-            Dev-Assistant guides you step-by-step — from concepts to monitored coding assessments — so progress feels intentional, not random.
+            No shouting thumbnails. No 400-tab spiral. Just one calm path — a lesson, an honest test, a real assignment —
+            with a mentor beside you when you're stuck.
           </p>
           <div className="mt-10 flex items-center justify-center gap-3">
             <Button size="lg" onClick={() => nav(user ? "/intro" : "/auth")} className="rounded-full px-7">
-              {user ? "Continue" : "Get started"}
+              {user ? "Pick up where you left off" : "Start learning — it's free"}
             </Button>
             <Button size="lg" variant="ghost" onClick={() => nav("/team")} className="rounded-full px-7">
-              Meet the team
+              Who built this
             </Button>
           </div>
-          <div className="mt-14 text-xs text-muted-foreground/70 animate-pulse">↓ scroll for the story</div>
+          <div className="mt-14 text-xs text-muted-foreground/70 animate-pulse">↓ keep scrolling — there's a story here</div>
         </div>
       </section>
 
       {/* WHY */}
       <section className="py-24 max-w-4xl mx-auto">
-        <div className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-4">Why we built this</div>
+        <div className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-4">Why this exists</div>
         <h2 className="font-display text-4xl md:text-5xl text-glow-white leading-tight">
-          Because learning to code shouldn't feel like getting lost in someone else's playlist.
+          I built the learning experience I wish I'd had at 3 AM on a Tuesday.
         </h2>
         <div className="mt-8 space-y-5 text-base md:text-lg leading-relaxed text-foreground/85">
           <p>
-            Most beginners drown in tabs: a YouTube tutorial, a half-read article, a Discord reply, a LeetCode problem.
-            None of them know what you already understand, and none of them check whether you actually <em>did</em> the practice.
+            You know the feeling. Half a YouTube tutorial in one tab. A Medium article you're not really reading in another.
+            A LeetCode problem you opened and closed twice. Discord pings. Slack pings. And somehow, three hours later,
+            you haven't actually learned anything new.
           </p>
           <p>
-            Dev-Assistant treats your learning like a real curriculum. Every topic has a learn step, a monitored practice
-            step, and a coding assignment. An AI mentor sits beside you, but it explains the <em>why</em> — it doesn't hand
-            you the answer.
+            Dev-Assistant is the opposite of that. One track. One module at a time. A short lesson,
+            then a monitored practice test that quietly holds you honest, then a real coding assignment you build in the browser.
+            An AI mentor sits next to you and answers <em>why</em> — never just <em>what</em>.
           </p>
           <p className="text-glow-ocean italic">
-            Calm pace. Honest checks. Visible progress.
+            Slow is smooth. Smooth is fast. Finished is everything.
           </p>
         </div>
       </section>
+
 
       {/* PROBLEMS SOLVED */}
       <section className="py-24">
