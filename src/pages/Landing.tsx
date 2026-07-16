@@ -60,8 +60,8 @@ export default function Landing() {
       {/* PROBLEMS SOLVED */}
       <section className="py-24">
         <div className="max-w-5xl mx-auto">
-          <div className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-4">Problems we solve</div>
-          <h2 className="font-display text-4xl md:text-5xl text-glow-white">Five quiet failures of self-taught coding.</h2>
+          <div className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-4">Things this actually fixes</div>
+          <h2 className="font-display text-4xl md:text-5xl text-glow-white">Six small silent problems that quietly kill self-teaching.</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-10">
             {[
