@@ -50,6 +50,74 @@
       radial-gradient(ellipse 70% 50% at 90% 20%, hsl(168 80% 25% / 0.30), transparent 60%),
       radial-gradient(ellipse 80% 60% at 50% 100%, hsl(140 60% 22% / 0.30), transparent 60%);
   }
+
+  .light {
+    --background: 150 30% 98%;
+    --foreground: 160 30% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 160 30% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 160 30% 10%;
+
+    --primary: 152 70% 34%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 150 20% 94%;
+    --secondary-foreground: 160 30% 10%;
+
+    --muted: 150 16% 92%;
+    --muted-foreground: 160 10% 38%;
+
+    --accent: 152 65% 40%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 150 14% 86%;
+    --input: 150 14% 90%;
+    --ring: 152 70% 34%;
+
+    --emerald: 152 70% 34%;
+    --emerald-deep: 158 78% 24%;
+    --jade: 168 62% 34%;
+
+    --glass-bg: 0 0% 100% / 0.72;
+    --glass-border: 152 40% 40% / 0.18;
+    --glass-highlight: 0 0% 100% / 0.6;
+
+    --shadow-glass: 0 20px 60px -20px hsl(160 30% 20% / 0.18);
+    --shadow-glow: 0 0 60px -10px hsl(var(--emerald) / 0.25);
+
+    --gradient-aurora:
+      radial-gradient(ellipse 80% 60% at 20% 0%, hsl(152 60% 70% / 0.35), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 90% 20%, hsl(168 70% 70% / 0.30), transparent 60%),
+      radial-gradient(ellipse 80% 60% at 50% 100%, hsl(140 60% 75% / 0.30), transparent 60%);
+  }
+}
+
+.light .aurora-bg::before { opacity: 0.10; filter: blur(1.5px) saturate(120%); }
+.light .aurora-bg::after {
+  background:
+    var(--gradient-aurora),
+    linear-gradient(180deg, hsl(150 30% 98% / 0.65), hsl(150 30% 98% / 0.88));
+}
+.light .text-glow-white {
+  color: hsl(160 30% 12%);
+  text-shadow:
+    0 0 8px hsl(152 70% 34% / 0.18),
+    0 0 24px hsl(200 90% 40% / 0.10);
+}
+.light .text-glow-ocean {
+  color: hsl(205 90% 32%);
+  text-shadow: 0 0 10px hsl(200 100% 40% / 0.18);
+}
+.light .hover-glow-white:hover {
+  box-shadow:
+    0 0 0 1px hsl(160 30% 20% / 0.15),
+    0 18px 40px -20px hsl(200 80% 40% / 0.35);
 }
 
 @layer base {

@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProvider } from "@/context/AppContext";
 import Protected from "@/components/Protected";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import Landing from "./pages/Landing";
 import Auth from "./pages/Auth";
 import Intro from "./pages/Intro";
@@ -28,6 +29,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner theme="dark" position="top-center" />
+      <ErrorBoundary>
       <AppProvider>
         <BrowserRouter>
           <Routes>
@@ -49,6 +51,7 @@ const App = () => (
           </Routes>
         </BrowserRouter>
       </AppProvider>
+      </ErrorBoundary>
     </TooltipProvider>
   </QueryClientProvider>
 );

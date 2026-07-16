@@ -4,52 +4,16 @@ import { Button } from "@/components/ui/button";
 
 const DEVS = [
   {
-    img: "/dev1.jpg", name: "Harsh Singh Bisht", role: "UI/UX Designer",
-    linkedin: "https://www.linkedin.com/in/harsh-singh-bisht-5549ba27a/",
-    bio: "Owns the visual language. Spent the project obsessing over rhythm, glass surfaces, and typography pairings so the app feels calm even when the user is panicking before an exam.",
-    responsibilities: [
-      "Design system: tokens, glassmorphism, aurora background",
-      "Typography pairing (Cormorant + Inter)",
-      "Onboarding and learning page layouts",
-      "Animation timing for cards and buttons",
-    ],
-    codebase: ["src/index.css", "tailwind.config.ts", "src/components/Shell.tsx", "src/pages/Landing.tsx"],
-  },
-  {
-    img: "/dev2.jpg", name: "Abhishek Singh Negi", role: "Frontend Developer",
-    linkedin: "https://www.linkedin.com/in/abhishek-negi-275600356/",
-    bio: "Builds the React surfaces users actually touch. Ships the IDE, the assistant chat, the monitored practice flows, and every clickable thing in between.",
-    responsibilities: [
-      "All React pages and routing",
-      "Monaco IDE integration",
-      "AI assistant streaming UI",
-      "Practice & assignment monitoring HUD",
-    ],
-    codebase: ["src/pages/IDE.tsx", "src/pages/Practice.tsx", "src/pages/Assistant.tsx", "src/pages/Learning.tsx", "src/components/MonitorHUD.tsx"],
-  },
-  {
-    img: "/dev3.jpg", name: "Kaushalendra Singh", role: "DevOps Engineer",
-    linkedin: "https://www.linkedin.com/in/kaushal-singh-6391b0288/",
-    bio: "Keeps the lights on. Owns the build pipeline, the edge-function deploys, the storage buckets, and every observability hook that tells us when something breaks at 2 AM.",
-    responsibilities: [
-      "Edge function deployment pipeline",
-      "Storage bucket policies (avatars)",
-      "Auth configuration & secrets",
-      "Production monitoring",
-    ],
-    codebase: ["supabase/config.toml", "supabase/migrations/*", "supabase/functions/chat/index.ts", "supabase/functions/run-code/index.ts"],
-  },
-  {
-    img: "/dev4.jpg", name: "Yash Bisht", role: "Team Lead · Backend Developer",
+    img: "/dev4.jpg", name: "Yash Bisht", role: "Original Designer and Developer",
     linkedin: "https://www.linkedin.com/in/yash-bisht-1a74752a8/",
-    bio: "Designed the data model and the AI conversation layer. Picks which problems we solve next, then writes the SQL, RLS policies and edge functions to make them real.",
+    bio: "Sole architect of Dev-Assistant. Designed the entire product from the first sketch to the shipped app — data model, AI conversation layer, monitored assessments, the IDE surface and every screen the user touches.",
     responsibilities: [
-      "Database schema & RLS policies",
-      "Streak engine and activity triggers",
+      "Product vision, design system & UI",
+      "Database schema, RLS policies & streak engine",
       "AI gateway integration (Lovable AI)",
-      "Admin panel & overall product direction",
+      "Frontend, backend & admin panel — end to end",
     ],
-    codebase: ["supabase/migrations/*", "src/context/AppContext.tsx", "supabase/functions/chat/index.ts", "src/pages/Admin.tsx"],
+    codebase: ["src/*", "supabase/migrations/*", "supabase/functions/*", "src/pages/Admin.tsx"],
   },
 ];
 
@@ -66,7 +30,7 @@ export default function Team() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 max-w-2xl">
         {DEVS.map((d, i) => (
           <article
             key={d.name}
