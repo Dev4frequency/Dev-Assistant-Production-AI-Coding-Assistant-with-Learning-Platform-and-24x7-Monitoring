@@ -105,12 +105,13 @@ export default function Landing() {
 
       {/* CLOSING CTA */}
       <section className="py-32 text-center">
-        <h2 className="font-display text-5xl md:text-6xl text-glow-white">Stop drifting. Start finishing modules.</h2>
+        <h2 className="font-display text-5xl md:text-6xl text-glow-white">Enough drifting. Let's finish something.</h2>
         <p className="mt-5 text-muted-foreground max-w-xl mx-auto">
-          Free to start. Built by a small team that wanted the learning experience we never had.
+          Free to start, honest by design, and built by one developer who was tired of half-finished courses.
+          Take five quiet minutes and open your first module.
         </p>
         <Button size="lg" onClick={() => nav(user ? "/modules" : "/auth")} className="rounded-full px-8 mt-8">
-          {user ? "Open the modules" : "Create my account"}
+          {user ? "Open my modules" : "Create my free account"}
         </Button>
       </section>
     </Shell>
