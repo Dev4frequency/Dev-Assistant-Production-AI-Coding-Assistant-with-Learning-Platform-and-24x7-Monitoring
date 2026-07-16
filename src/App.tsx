@@ -29,6 +29,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner theme="dark" position="top-center" />
+      <ErrorBoundary>
       <AppProvider>
         <BrowserRouter>
           <Routes>
