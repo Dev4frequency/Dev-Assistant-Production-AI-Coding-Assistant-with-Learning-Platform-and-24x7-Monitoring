@@ -16,10 +16,13 @@ export default function Navbar() {
     <header className="sticky top-0 z-40">
       <div className="container py-4">
         <nav className="glass rounded-2xl px-5 py-3 flex items-center justify-between">
-          <Link to={user ? "/intro" : "/"} className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-primary" />
-            <span className="font-display text-xl tracking-tight">Dev<span className="text-primary">·</span>Assistant</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link to={user ? "/intro" : "/"} className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-primary" />
+              <span className="font-display text-xl tracking-tight">Dev<span className="text-primary">·</span>Assistant</span>
+            </Link>
+            <ThemeToggle />
+          </div>
           {user ? (
             <div className="hidden md:flex items-center gap-1">
               <NavLink to="/intro" className={linkCls}>Home</NavLink>
