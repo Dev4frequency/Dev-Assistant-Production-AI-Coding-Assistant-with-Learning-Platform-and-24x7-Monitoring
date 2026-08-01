@@ -29,6 +29,7 @@ export default function Navbar() {
               <NavLink to="/assistant" className={linkCls}>Assistant</NavLink>
               <NavLink to="/modules" className={linkCls}>Modules</NavLink>
               <NavLink to="/dashboard" className={linkCls}>Dashboard</NavLink>
+              <NavLink to="/interview" className={linkCls}>Interview</NavLink>
               <NavLink to="/team" className={linkCls}>Team</NavLink>
               <NavLink to="/ranks" className={linkCls}>Ranks</NavLink>
             </div>
