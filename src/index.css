@@ -170,7 +170,7 @@
     background-size: cover;
     background-position: center;
     opacity: 0.55;
-    filter: blur(0.2px) saturate(115%) hue-rotate(70deg);
+    filter: blur(0.2px) saturate(120%) hue-rotate(20deg);
   }
   .aurora-bg::after {
     content: "";
