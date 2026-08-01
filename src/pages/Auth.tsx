@@ -41,28 +41,60 @@ export default function Auth() {
     return data.publicUrl;
   };
 
+  const friendly = (msg: string) => {
+    const m = msg.toLowerCase();
+    if (m.includes("invalid login")) return "Wrong email or password.";
+    if (m.includes("user already registered")) return "That email already has an account — sign in instead.";
+    if (m.includes("weak") || m.includes("pwned")) return "That password appears in known breaches. Please pick a stronger one.";
+    if (m.includes("email not confirmed")) return "Please confirm your email, then sign in.";
+    if (m.includes("rate") || m.includes("too many")) return "Too many attempts. Wait a minute and try again.";
+    if (m.includes("failed to fetch") || m.includes("network")) return "Network hiccup — check your connection and retry.";
+    if (m.includes("database error") || m.includes("unexpected_failure")) return "Server was busy. We retried — please try once more.";
+    return msg;
+  };
+
+  // Retries transient backend/network failures (500s, dropped fetches) up to 3x.
+  const withRetry = async <T,>(fn: () => Promise<T>): Promise<T> => {
+    let lastErr: unknown;
+    for (let i = 0; i < 3; i++) {
+      try {
+        const res: any = await fn();
+        const em = res?.error?.message?.toLowerCase?.() ?? "";
+        const transient = em.includes("database error") || em.includes("unexpected") || em.includes("failed to fetch");
+        if (!transient) return res;
+        lastErr = res;
+      } catch (e) {
+        lastErr = e;
+      }
+      await new Promise((r) => setTimeout(r, 600 * (i + 1)));
+    }
+    if (lastErr && typeof lastErr === "object" && "error" in (lastErr as any)) return lastErr as T;
+    throw lastErr;
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     try {
       if (mode === "signup") {
         const parsed = signupSchema.safeParse(form);
         if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
         const redirectUrl = `${window.location.origin}/intro`;
-        const { data, error } = await supabase.auth.signUp({
-          email: form.email,
+        const { data, error } = await withRetry(() => supabase.auth.signUp({
+          email: form.email.trim(),
           password: form.password,
           options: {
             emailRedirectTo: redirectUrl,
-            data: { display_name: form.name },
+            data: { display_name: form.name.trim() },
           },
-        });
-        if (error) { toast.error(error.message); return; }
+        }));
+        if (error) { toast.error(friendly(error.message)); return; }
         if (data.user) {
           let avatarUrl: string | null = null;
           if (avatar) avatarUrl = await uploadAvatar(data.user.id, avatar);
           await supabase.from("profiles").update({
-            display_name: form.name,
+            display_name: form.name.trim(),
             linkedin: form.linkedin || null,
             leetcode: form.leetcode || null,
             ...(avatarUrl ? { avatar_url: avatarUrl } : {}),
@@ -75,12 +107,13 @@ export default function Auth() {
           return;
         }
         toast.success("Account created — welcome!");
-        // Let onAuthStateChange propagate before navigating
         setTimeout(() => nav("/intro"), 50);
       } else {
         if (!form.email || !form.password) { toast.error("Email and password required"); return; }
-        const { data, error } = await supabase.auth.signInWithPassword({ email: form.email, password: form.password });
-        if (error) { toast.error(error.message); return; }
+        const { data, error } = await withRetry(() => supabase.auth.signInWithPassword({
+          email: form.email.trim(), password: form.password,
+        }));
+        if (error) { toast.error(friendly(error.message)); return; }
         if (avatar && data.user) {
           const url = await uploadAvatar(data.user.id, avatar);
           if (url) await supabase.from("profiles").update({ avatar_url: url }).eq("user_id", data.user.id);
@@ -88,6 +121,8 @@ export default function Auth() {
         toast.success("Welcome back");
         setTimeout(() => nav("/intro"), 50);
       }
+    } catch (err: any) {
+      toast.error(friendly(err?.message ?? "Something went wrong. Please try again."));
     } finally { setLoading(false); }
   };
 

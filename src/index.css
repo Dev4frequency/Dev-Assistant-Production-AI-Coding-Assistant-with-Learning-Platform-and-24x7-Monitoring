@@ -98,11 +98,11 @@
   }
 }
 
-.light .aurora-bg::before { opacity: 0.10; filter: blur(1.5px) saturate(120%); }
+.light .aurora-bg::before { opacity: 0.38; filter: blur(0.2px) saturate(125%); }
 .light .aurora-bg::after {
   background:
     var(--gradient-aurora),
-    linear-gradient(180deg, hsl(150 30% 98% / 0.65), hsl(150 30% 98% / 0.88));
+    linear-gradient(180deg, hsl(150 30% 98% / 0.38), hsl(150 30% 98% / 0.62));
 }
 .light .text-glow-white {
   color: hsl(160 30% 12%);
@@ -169,8 +169,8 @@
     background-image: url('/cherry.gif');
     background-size: cover;
     background-position: center;
-    opacity: 0.20;
-    filter: blur(1.5px) saturate(110%) hue-rotate(70deg);
+    opacity: 0.55;
+    filter: blur(0.2px) saturate(120%) hue-rotate(20deg);
   }
   .aurora-bg::after {
     content: "";
@@ -178,7 +178,7 @@
     inset: 0;
     background:
       var(--gradient-aurora),
-      linear-gradient(180deg, hsl(160 18% 5% / 0.55), hsl(160 18% 5% / 0.78));
+      linear-gradient(180deg, hsl(160 18% 5% / 0.30), hsl(160 18% 5% / 0.52));
   }
   .glow-ring {
     box-shadow: 0 0 0 1px hsl(var(--emerald) / 0.25), var(--shadow-glow);

@@ -19,6 +19,7 @@ import Dashboard from "./pages/Dashboard";
 import Team from "./pages/Team";
 import Admin from "./pages/Admin";
 import Ranks from "./pages/Ranks";
+import Interview from "./pages/Interview";
 import FileViewer from "./pages/FileViewer";
 import NotFound from "./pages/NotFound";
 
@@ -46,6 +47,7 @@ const App = () => (
             <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
             <Route path="/admin" element={<Protected><Admin /></Protected>} />
             <Route path="/ranks" element={<Protected><Ranks /></Protected>} />
+            <Route path="/interview" element={<Protected><Interview /></Protected>} />
             <Route path="/file/*" element={<Protected><FileViewer /></Protected>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
