@@ -24,7 +24,7 @@ export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     prompt: "Given an array and a target, return indices of two numbers adding to the target. Then generalise to 3-Sum and 4-Sum with distinct tuples.",
     approach: "Hash map of value → index for the 2-sum base case. For k-sum, sort once and recursively reduce k with a two-pointer scan at k = 2, skipping duplicates at every level.",
     complexity: "2-Sum O(n) time / O(n) space · k-Sum O(n^(k-1))",
-    moduleId: "arrays-hashing",
+    moduleId: "hashing",
   },
   {
     id: "iq-lru",
@@ -46,7 +46,7 @@ export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     prompt: "Return the k most frequent elements of an array, then adapt it for an unbounded stream.",
     approach: "Counting map + bucket sort by frequency for the offline case (O(n)). For streams, keep a size-k min-heap keyed on count, or approximate with Count-Min Sketch when memory is bounded.",
     complexity: "O(n) offline · O(n log k) streaming",
-    moduleId: "heaps",
+    moduleId: "stacks-queues",
   },
   {
     id: "iq-word-ladder",
@@ -68,7 +68,7 @@ export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     prompt: "Support addNum(x) and findMedian() over an unbounded stream.",
     approach: "Two heaps: a max-heap for the lower half and a min-heap for the upper half, rebalanced so their sizes differ by at most one. Median is a heap top or the average of both.",
     complexity: "O(log n) insert · O(1) query",
-    moduleId: "heaps",
+    moduleId: "stacks-queues",
   },
   {
     id: "iq-rate-limiter",
@@ -78,7 +78,7 @@ export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     asked: ["Stripe", "Amazon", "Atlassian"],
     prompt: "Limit each API key to N requests per minute across a fleet of stateless servers.",
     approach: "Sliding-window counters in Redis keyed by (apiKey, windowBucket) with atomic Lua INCR+EXPIRE. Token bucket if bursts must be allowed. Discuss clock skew, hot keys, sharding by key hash, and fail-open vs fail-closed.",
-    moduleId: "system-design-basics",
+    moduleId: "system-basics",
   },
   {
     id: "iq-url-shortener",
@@ -88,7 +88,7 @@ export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     asked: ["Google", "Microsoft", "Flipkart"],
     prompt: "Design bit.ly: short code generation, redirects, analytics, custom aliases.",
     approach: "Base62 encode a globally unique 64-bit id (Snowflake or per-shard ranges) instead of hashing to avoid collisions. Reads dominate ~100:1 → CDN + cache in front of a KV store. Analytics goes to an append-only event pipeline, never the hot path.",
-    moduleId: "system-design-basics",
+    moduleId: "system-basics",
   },
   {
     id: "iq-newsfeed",
@@ -98,7 +98,7 @@ export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     asked: ["Meta", "Netflix"],
     prompt: "Design the timeline for 500M daily users with celebrity accounts.",
     approach: "Hybrid fan-out: push to followers' feed stores for normal users, pull at read time for celebrities to avoid write amplification. Rank with a scoring service, cache the top slice, and paginate on a cursor rather than an offset.",
-    moduleId: "system-design-basics",
+    moduleId: "system-basics",
   },
   {
     id: "iq-chat",
@@ -108,7 +108,7 @@ export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     asked: ["Uber", "Atlassian", "Meta"],
     prompt: "1:1 and group messaging with delivery receipts and offline sync.",
     approach: "Persistent WebSocket layer with a connection registry, message store partitioned by conversation id, monotonic sequence numbers for ordering and gap detection, and a push-notification fallback when a device is offline.",
-    moduleId: "system-design-basics",
+    moduleId: "system-basics",
   },
   {
     id: "iq-indexing",
@@ -118,7 +118,7 @@ export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     asked: ["Amazon", "Stripe", "Adobe"],
     prompt: "A query over 50M rows takes 8 seconds. Walk through diagnosis.",
     approach: "Read EXPLAIN ANALYZE first: seq scan vs index scan, row estimate vs actual. Add a composite index matching the filter + sort order, watch selectivity and column order, avoid functions on indexed columns, and consider partial or covering indexes.",
-    moduleId: "databases",
+    moduleId: "sql-basics",
   },
   {
     id: "iq-transactions",
@@ -128,7 +128,7 @@ export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     asked: ["Stripe", "Google"],
     prompt: "Two concurrent transfers read the same balance. What breaks, and at which isolation level?",
     approach: "Explain dirty read, non-repeatable read, phantom, and write skew. Read Committed still allows lost updates → use SELECT ... FOR UPDATE, an atomic UPDATE ... SET balance = balance - x WHERE balance >= x, or Serializable with retry on 40001.",
-    moduleId: "databases",
+    moduleId: "sql-basics",
   },
   {
     id: "iq-event-loop",
@@ -138,7 +138,7 @@ export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     asked: ["Adobe", "Flipkart", "Atlassian"],
     prompt: "Predict the output order of setTimeout, Promise.then and await inside a loop.",
     approach: "Call stack drains → all microtasks (promises, queueMicrotask) run → one macrotask (timer, I/O) → repeat. await resumes as a microtask, so promise callbacks always beat setTimeout(0).",
-    moduleId: "javascript-core",
+    moduleId: "javascript",
   },
   {
     id: "iq-conflict",
