@@ -19,6 +19,7 @@ import Dashboard from "./pages/Dashboard";
 import Team from "./pages/Team";
 import Admin from "./pages/Admin";
 import Ranks from "./pages/Ranks";
+import Interview from "./pages/Interview";
 import FileViewer from "./pages/FileViewer";
 import NotFound from "./pages/NotFound";
 
