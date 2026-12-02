@@ -1,0 +1,1 @@
+- Validate required public deployment settings before loading the app or cloud client, so a misconfigured host shows a useful setup screen instead of failing during module startup.
