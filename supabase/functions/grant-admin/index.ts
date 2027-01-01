@@ -7,9 +7,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Hardcoded per product spec (demo). For real prod, move to Supabase secrets.
-const ADMIN_PASS = "yash@123";
-const ADMIN_KEY = "263645";
+// Set ADMIN_PASS and ADMIN_KEY as Supabase Edge Function secrets.
+// Never hard-code them: this repo is public.
+const ADMIN_PASS = Deno.env.get("ADMIN_PASS") ?? "";
+const ADMIN_KEY = Deno.env.get("ADMIN_KEY") ?? "";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -18,6 +19,10 @@ Deno.serve(async (req) => {
     const { pass, key } = await req.json().catch(() => ({}));
     if (typeof pass !== "string" || typeof key !== "string") {
       return json({ error: "Invalid payload" }, 400);
+    }
+    if (!ADMIN_PASS || !ADMIN_KEY) {
+      // Not configured: admin promotion stays off rather than open.
+      return json({ error: "Admin promotion is not configured" }, 503);
     }
     if (pass !== ADMIN_PASS || key !== ADMIN_KEY) {
       // Constant-ish delay to slow brute force
